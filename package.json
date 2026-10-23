@@ -68,6 +68,11 @@
     "vite": "^6.1.0",
     "vitest": "^4.1.11"
   },
+  "overrides": {
+    "tsup": {
+      "esbuild": "0.28.2"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
