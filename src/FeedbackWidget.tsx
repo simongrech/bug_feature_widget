@@ -171,6 +171,7 @@ export function FeedbackWidget({
   // and a mismatch here would be a hydration error on every page.
   useEffect(() => {
     try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- storage is only readable after hydration
       if (sessionStorage.getItem(KEY_SORT_FIELD) === 'level') setSortField('level');
       if (sessionStorage.getItem(KEY_SORT_DIR) === 'asc') setSortDir('asc');
     } catch {
@@ -180,6 +181,7 @@ export function FeedbackWidget({
 
   useEffect(() => {
     if (modeProp) {
+// eslint-disable-next-line react-hooks/set-state-in-effect -- prop wins over the hub; synced alongside the fetch below
       setMode(modeProp);
       return;
     }
@@ -238,12 +240,14 @@ export function FeedbackWidget({
 
   // Opening the panel starts from the top: the first available tab, and the
   // open list rather than wherever the archive was left.
-  useEffect(() => {
-    if (!isOpen) return;
-    setActiveTab(showBugs ? 'bug' : 'feature');
-    setShowArchived({ bug: false, feature: false });
-    setNotice(null);
-  }, [isOpen, showBugs]);
+  const togglePanel = () => {
+    if (!isOpen) {
+      setActiveTab(showBugs ? 'bug' : 'feature');
+      setShowArchived({ bug: false, feature: false });
+      setNotice(null);
+    }
+    setIsOpen(!isOpen);
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -265,6 +269,7 @@ export function FeedbackWidget({
   // widget never opens on an empty features tab.
   useEffect(() => {
     if (!mode) return;
+// eslint-disable-next-line react-hooks/set-state-in-effect -- no-op unless the mode just removed the current tab
     setActiveTab((tab) => {
       if (tab === 'bug' && !showBugs) return 'feature';
       if (tab === 'feature' && !showFeatures) return 'bug';
@@ -501,6 +506,7 @@ export function FeedbackWidget({
   useEffect(() => {
     if (!actor || !mode) return;
 
+// eslint-disable-next-line react-hooks/set-state-in-effect -- initial read of the localStorage outbox on subscribe
     setQueued(readQueue(key));
     void flush();
 
@@ -564,7 +570,7 @@ export function FeedbackWidget({
         type="button"
         className="mtfw-fab"
         style={{ background: fabBackground }}
-        onClick={() => setIsOpen((o) => !o)}
+        onClick={togglePanel}
         aria-expanded={isOpen}
         aria-label={isOpen ? 'Close feedback panel' : 'Open bugs & feature requests'}
       >

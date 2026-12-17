@@ -390,10 +390,14 @@ key is over its rate limit.
 
 ## Development
 
+Development needs Node 22.22.2 or newer (`.nvmrc` pins the current LTS). The published
+package itself has no runtime dependencies and still supports React 18+.
+
 ```bash
 npm install
 npm run dev            # Vite playground with an in-memory mock of the hub
 npm test               # vitest
+npm run lint           # eslint
 npm run typecheck
 npm run build          # tsup → dist/, then postbuild applies "use client"
 ```
@@ -418,9 +422,12 @@ git push --follow-tags
 ```
 
 Publishing only happens when a `v*` tag is pushed. That tag fires
-`.github/workflows/publish.yml`, which typechecks, tests, builds and publishes. It needs
-an `NPM_TOKEN` repo secret with publish rights on the `@melatech` scope. Without that
-secret, the tag push will not ship the package.
+`.github/workflows/publish.yml`, which lints, typechecks, tests, builds and publishes.
+It uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC), so
+there is no token to store or rotate. One-time setup on npmjs.com: open the package →
+**Settings → Trusted publishing**, choose **GitHub Actions**, and enter owner
+`simongrech`, repository `bug_feature_widget`, workflow `publish.yml`. Until that is
+registered, the tag push fails with `ENEEDAUTH` and nothing ships.
 
 To publish by hand instead:
 
@@ -429,12 +436,12 @@ npm login
 npm publish --access public
 ```
 
-`prepublishOnly` runs typecheck, tests and build first, so a broken release fails before
+`prepublishOnly` runs lint, typecheck, tests and build first, so a broken release fails before
 it leaves the machine. `npm publish --dry-run` shows exactly what would ship.
 
 **The scope has to exist.** `@melatech` must be an npm organisation you own — free for
 public packages, created at npmjs.com/org/create. Without it, publish fails on the scope
-no matter how the token is set up.
+no matter how publishing is set up.
 
 ### Consuming a new version
 

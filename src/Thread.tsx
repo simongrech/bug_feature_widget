@@ -102,6 +102,7 @@ export function Thread({
 
   useEffect(() => {
     if (!active || loading || messages !== null) return;
+// eslint-disable-next-line react-hooks/set-state-in-effect -- fetch the thread the first time its panel opens
     void load();
   }, [active, load, loading, messages]);
 

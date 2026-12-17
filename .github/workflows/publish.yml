@@ -1,7 +1,11 @@
 name: Publish
 
-# Tag a release to publish, e.g. `git tag v0.1.0 && git push --tags`.
-# Needs an NPM_TOKEN repo secret with publish rights on the @melatech scope.
+# Tag a release to publish, e.g. `npm version patch && git push --follow-tags`.
+#
+# Uses npm trusted publishing (OIDC) — no NPM_TOKEN secret. The package must
+# have this repo + workflow registered as a Trusted Publisher on npmjs.com
+# (package → Settings → Trusted publishing → GitHub Actions, workflow
+# `publish.yml`). Requires npm >= 11.5.1, which ships with Node 24+.
 on:
   push:
     tags: ['v*']
@@ -13,16 +17,15 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 26
           cache: npm
           registry-url: https://registry.npmjs.org
       - run: npm ci
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
       - run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
